@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مساعد البكالوريا الذكي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f3f5fb;color:#17213b}
+header{background:linear-gradient(135deg,#142b55,#2464a8);color:white;padding:28px 18px;text-align:center}
+header h1{margin:0 0 10px;font-size:26px}
+header p{margin:0;color:#dceaff}
+main{max-width:900px;margin:auto;padding:18px}
+.panel{background:white;border-radius:16px;padding:18px;margin:15px 0;box-shadow:0 4px 16px #152b5510}
+h2{font-size:20px;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.subject{padding:18px;border:2px solid #e4eaf5;border-radius:14px;background:white;text-align:center;cursor:pointer;font-size:17px;font-weight:bold}
+.subject.active{border-color:#2875c7;background:#edf5ff;color:#14569c}
+button{border:0;border-radius:10px;padding:12px 17px;background:#2168b3;color:white;font-size:15px;cursor:pointer;margin:5px}
+button.secondary{background:#e8eef8;color:#173b67}
+button:disabled{opacity:.5;cursor:not-allowed}
+select{width:100%;padding:13px;border:1px solid #ccd5e4;border-radius:10px;font-size:16px;margin:8px 0}
+a.book{display:block;padding:13px;margin:8px 0;background:#edf5ff;border-radius:10px;color:#155a9d;text-decoration:none}
+.question{font-size:18px;line-height:1.8;font-weight:bold}
+.option{display:block;width:100%;text-align:right;background:#f2f5fa;color:#17213b;margin:9px 0;border:2px solid transparent}
+.option.selected{border-color:#2875c7;background:#e8f3ff}
+.option.correct{border-color:#15945b;background:#e8fff2}
+.option.wrong{border-color:#d94b4b;background:#fff0f0}
+#feedback{padding:12px;border-radius:10px;margin-top:12px;line-height:1.8}
+.good{background:#e8fff2;color:#11643d}
+.bad{background:#fff0f0;color:#a52b2b}
+.muted{color:#64748b;font-size:13px;line-height:1.7}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#64748b}
+@media(max-width:500px){.grid{grid-template-columns:1fr}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎓 مساعد البكالوريا</h1>
+<p>مذاكرتك وامتحاناتك في مكان واحد</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>📚 اختار المادة</h2>
+<div class="grid" id="subjects">
+<button class="subject active" data-sub="arabic">📖 اللغة العربية</button>
+<button class="subject" data-sub="english">🇬🇧 اللغة الإنجليزية</button>
+<button class="subject" data-sub="history">🏛️ التاريخ</button>
+<button class="subject" data-sub="programming">💻 البرمجة والذكاء الاصطناعي</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 الكتب الدراسية</h2>
+<div id="books"></div>
+<p class="muted">الروابط المتاحة هنا تفتح ملفات PDF الرسمية. بعض الكتب التي لم تتوفر روابطها بعد تحتاج إضافتها لاحقًا.</p>
+</section>
+
+<section class="panel">
+<h2>📝 اختبر نفسك</h2>
+<label for="level">اختار نوع التدريب:</label>
+<select id="level">
+<option value="all">كل الأسئلة المتاحة</option>
+<option value="easy">سؤال تدريبي</option>
+</select>
+<div id="quiz">
+<p class="muted">اختار المادة ثم اضغط ابدأ الامتحان.</p>
+</div>
+</section>
+
+<section class="panel">
+<h2>📊 نتيجتك</h2>
+<p>الإجابات الصحيحة: <strong id="score">0</strong></p>
+<p>عدد الأسئلة المجابة: <strong id="answered">0</strong></p>
+<p>النسبة: <strong id="percent">0%</strong></p>
+<button class="secondary" onclick="resetScore()">إعادة ضبط الدرجة</button>
+</section>
+</main>
+
+<footer>مساعد البكالوريا | نسخة مجانية تجريبية</footer>
+
+<script>
+const books = {
+arabic:[
+["كتاب الطالب - الجزء الأول","https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Arabic-EB-part1.pdf"],
+["كتاب الطالب - الجزء الثاني","https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Arabic-EB-part2.pdf"],
+["كتاب القصة","https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Story-Ar-EB.pdf"],
+["الأداءات والتقييمات","https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/EB-Assessments/Arabic-EB-Assessments-1.pdf"]
+],
+programming:[
+["كتاب الطالب - الجزء الأول","https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part1.pdf"],
+["كتاب الطالب - الجزء الثاني","https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part2.pdf"],
+["الأداءات والتقييمات","https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/EB-Assessments/Programming-ArtificialIntelligence-Ar-EB-Assessments-1.pdf"]
+],
+english:[],
+history:[]
+};
+
+const questions = {
+arabic:[
+{q:"أي الكلمات الآتية من الأسماء الخمسة؟",o:["كتاب","أخ","قلم","مدرسة"],a:1,e:"أخ من الأسماء الخمسة، ويُعرب بالحروف عند استيفاء شروطه."},
+{q:"علامة جر الممنوع من الصرف إذا لم يكن مضافًا أو معرفًا بأل هي:",o:["الكسرة","الفتحة","الياء","الضمة"],a:1,e:"يُجر الممنوع من الصرف بالفتحة نيابة عن الكسرة إذا لم يكن مضافًا أو معرفًا بأل."},
+{q:"النعت الذي يرفع ضميرًا مستترًا يعود على المنعوت هو:",o:["النعت السببي","النعت الحقيقي","البدل","التوكيد"],a:1,e:"النعت الحقيقي يصف المنعوت نفسه ويتبعه في الإعراب."}
+],
+english:[
+{q:"Choose the correct form: I look forward to ____ you.",o:["see","seeing","saw","seen"],a:1,e:"Look forward to is followed by a gerund (verb + ing)."},
+{q:"Choose the correct answer: She decided ____ early.",o:["leave","leaving","to leave","left"],a:2,e:"Decide is followed by to + infinitive."}
+],
+history:[
+{q:"ما أهمية الموقع الجغرافي لمصر تاريخيًا؟",o:["عزلها عن العالم","ربط قارات ومناطق العالم","منع التجارة","إلغاء دور البحر"],a:1,e:"أسهم موقع مصر في ربط قارات العالم وطرق التجارة."}
+],
+programming:[
+{q:"أي مما يلي يُعد من مجالات الذكاء الاصطناعي؟",o:["معالجة اللغة الطبيعية","الطباعة الورقية فقط","النسخ اليدوي","الرسم بالقلم فقط"],a:0,e:"معالجة اللغة الطبيعية أحد مجالات الذكاء الاصطناعي."},
+{q:"ما المقصود بالبيانات؟",o:["معلومات خام يمكن معالجتها","جهاز كمبيوتر","برنامج تشغيل","شاشة عرض"],a:0,e:"البيانات حقائق خام يمكن معالجتها للحصول على معلومات."}
+]
+};
+
+let currentSubject="arabic";
+let currentQuestions=[];
+let index=0;
+let selected=-1;
+let score=0;
+let answered=0;
+let locked=false;
+
+function showBooks(){
+ const area=document.getElementById("books");
+ const list=books[currentSubject];
+ if(!list.length){
+  area.innerHTML='<p>روابط كتب هذه المادة غير مضافة حاليًا. يمكنك استخدام كتبك التي لديك عند توفرها.</p>';
+  return;
+ }
+ area.innerHTML=list.map(b=>`<a class="book" href="${b[1]}" target="_blank" rel="noopener">📄 ${b[0]} ↗</a>`).join("");
+}
+
+function startQuiz(){
+ currentQuestions=[...questions[currentSubject]];
+ index=0;selected=-1;score=0;answered=0;locked=false;
+ updateScore();
+ renderQuestion();
+}
+
+function renderQuestion(){
+ const area=document.getElementById("quiz");
+ if(index>=currentQuestions.length){
+  area.innerHTML=`<h3>انتهى التدريب 🎉</h3><p>نتيجتك: ${score} من ${answered}</p><button onclick="startQuiz()">إعادة الامتحان</button>`;
+  return;
+ }
+ const q=currentQuestions[index];
+ area.innerHTML=`
+ <p class="muted">السؤال ${index+1} من ${currentQuestions.length}</p>
+ <div class="question">${q.q}</div>
+ <div id="options">${q.o.map((v,i)=>`<button class="option" onclick="choose(${i})">${["أ","ب","ج","د"][i]}) ${v}</button>`).join("")}</div>
+ <div id="feedback"></div>
+ <button id="check" onclick="checkAnswer()" disabled>تأكيد الإجابة</button>
+ <button id="next" class="secondary hidden" onclick="nextQuestion()">السؤال التالي</button>`;
+ selected=-1;locked=false;
+}
+
+function choose(i){
+ if(locked)return;
+ selected=i;
+ document.querySelectorAll(".option").forEach((b,n)=>b.classList.toggle("selected",n===i));
+ document.getElementById("check").disabled=false;
+}
+
+function checkAnswer(){
+ if(selected<0||locked)return;
+ locked=true;
+ const q=currentQuestions[index];
+ const buttons=document.querySelectorAll(".option");
+ buttons[q.a].classList.add("correct");
+ if(selected===q.a){
+  score++;
+  document.getElementById("feedback").className="good";
+  document.getElementById("feedback").innerHTML="✅ إجابة صحيحة!<br>"+q.e;
+ }else{
+  buttons[selected].classList.add("wrong");
+  document.getElementById("feedback").className="bad";
+  document.getElementById("feedback").innerHTML="❌ إجابة غير صحيحة.<br>الإجابة الصحيحة: "+q.o[q.a]+"<br>"+q.e;
+ }
+ answered++;
+ updateScore();
+ document.getElementById("check").classList.add("hidden");
+ document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion(){index++;renderQuestion()}
+
+function updateScore(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("answered").textContent=answered;
+ document.getElementById("percent").textContent=answered?Math.round(score/answered*100)+"%":"0%";
+}
+
+function resetScore(){
+ score=0;answered=0;updateScore();
+}
+
+document.querySelectorAll(".subject").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".subject").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  currentSubject=btn.dataset.sub;
+  showBooks();
+  document.getElementById("quiz").innerHTML='<p class="muted">اضغط على الزر لبدء التدريب.</p><button onclick="startQuiz()">ابدأ الامتحان</button>';
+ });
+});
+
+showBooks();
+document.getElementById("quiz").innerHTML='<button onclick="startQuiz()">ابدأ الامتحان</button>';
+</script>
+</body>
+</html>
